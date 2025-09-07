@@ -2,11 +2,20 @@ import { ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
 import { Drawer } from "expo-router/drawer";
 import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
-import { PaperProvider } from "react-native-paper";
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import { ActivityIndicator, PaperProvider, Surface } from "react-native-paper";
 
 function DrawerContent() {
-  const { theme, isDark } = useAppTheme();
+  const { theme, isDark, isLoading } = useAppTheme();
+
+  if (isLoading) {
+    return (
+      <Surface style={[styles.loaderContainer, { backgroundColor: theme.colors.background }]} elevation={0}>
+        <ActivityIndicator animating={true} size="large" style={styles.loader} />
+      </Surface>
+    );
+  }
 
   return (
     <PaperProvider theme={theme}>
@@ -41,14 +50,6 @@ function DrawerContent() {
               drawerIcon: ({ color }) => <Ionicons name="settings" size={24} color={color} />,
             }}
           />
-          <Drawer.Screen
-            name="profile"
-            options={{
-              drawerLabel: "Profile",
-              title: "Profile",
-              drawerIcon: ({ color }) => <Ionicons name="person" size={24} color={color} />,
-            }}
-          />
         </Drawer>
       </View>
     </PaperProvider>
@@ -62,3 +63,14 @@ export default function DrawerLayout() {
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  loaderContainer: {
+    flex: 1,
+    padding: 16,
+  },
+  loader: {
+    flex: 1,
+    justifyContent: "center",
+  },
+});
